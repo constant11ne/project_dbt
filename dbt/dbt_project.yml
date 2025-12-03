@@ -1,0 +1,18 @@
+name: fraud_dbt_project
+version: '1.0'
+config-version: 2
+
+profile: fraud_clickhouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  fraud_dbt_project:
+    +materialized: table
+    staging:
+      +tags: ["staging"]
+    marts:
+      +tags: ["marts"]

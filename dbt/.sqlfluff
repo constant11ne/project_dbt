@@ -1,0 +1,4 @@
+[sqlfluff]
+dialect = clickhouse
+
+exclude_rules = L009,L031

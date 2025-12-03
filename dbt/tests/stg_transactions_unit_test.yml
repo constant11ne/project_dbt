@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    unit:
+      - name: test_amount_bucket
+        description: "Test that the amount_bucket macro assigns correct labels"
+        givens:
+          - input:
+              - transaction_time: '2023-01-01 00:00:00'
+                merch: 'A'
+                cat_id: 'C'
+                amount: 10
+                name_1: 'John'
+                name_2: 'Doe'
+                gender: 'M'
+                street: 'Street'
+                one_city: 'City'
+                us_state: 'NY'
+                post_code: '10001'
+                lat: 0
+                lon: 0
+                population_city: 1000
+                jobs: 10
+                merchant_lat: 0
+                merchant_lon: 0
+                target: 0
+              - transaction_time: '2023-01-01 01:00:00'
+                merch: 'A'
+                cat_id: 'C'
+                amount: 150
+                name_1: 'Jane'
+                name_2: 'Doe'
+                gender: 'F'
+                street: 'Street'
+                one_city: 'City'
+                us_state: 'NY'
+                post_code: '10001'
+                lat: 0
+                lon: 0
+                population_city: 1000
+                jobs: 10
+                merchant_lat: 0
+                merchant_lon: 0
+                target: 0
+              - transaction_time: '2023-01-01 02:00:00'
+                merch: 'A'
+                cat_id: 'C'
+                amount: 300
+                name_1: 'Jim'
+                name_2: 'Beam'
+                gender: 'M'
+                street: 'Street'
+                one_city: 'City'
+                us_state: 'NY'
+                post_code: '10001'
+                lat: 0
+                lon: 0
+                population_city: 1000
+                jobs: 10
+                merchant_lat: 0
+                merchant_lon: 0
+                target: 0
+        expect:
+          columns:
+            - name: amount_bucket
+              values: ['small', 'medium', 'large']

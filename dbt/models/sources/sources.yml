@@ -1,0 +1,81 @@
+version: 2
+
+sources:
+  - name: transactions_db
+    database: transactions_db
+    tables:
+      - name: transactions
+        description: "Raw transactions data containing fraud labels."
+        columns:
+          - name: transaction_time
+            data_type: datetime
+            description: "Timestamp of the transaction"
+            tests:
+              - not_null
+          - name: merch
+            data_type: string
+            description: "Merchant identifier"
+            tests:
+              - not_null
+          - name: cat_id
+            data_type: string
+            description: "Transaction category"
+            tests:
+              - not_null
+          - name: amount
+            data_type: float
+            description: "Transaction amount"
+            tests:
+              - not_null
+          - name: name_1
+            data_type: string
+            description: "Customer first name"
+          - name: name_2
+            data_type: string
+            description: "Customer last name"
+          - name: gender
+            data_type: string
+            description: "Gender of the customer"
+            tests:
+              - accepted_values:
+                  values: ['M', 'F']
+          - name: street
+            data_type: string
+            description: "Street address"
+          - name: one_city
+            data_type: string
+            description: "City of the transaction"
+          - name: us_state
+            data_type: string
+            description: "US state"
+            tests:
+              - not_null
+          - name: post_code
+            data_type: string
+            description: "Postal code"
+          - name: lat
+            data_type: float
+            description: "Latitude of the transaction"
+          - name: lon
+            data_type: float
+            description: "Longitude of the transaction"
+          - name: population_city
+            data_type: float
+            description: "Population of the transaction city"
+          - name: jobs
+            data_type: float
+            description: "Number of jobs in the city"
+          - name: merchant_lat
+            data_type: float
+            description: "Latitude of the merchant"
+          - name: merchant_lon
+            data_type: float
+            description: "Longitude of the merchant"
+          - name: target
+            data_type: integer
+            description: "Fraud label (1=fraud, 0=legit)"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: [0, 1]
+                  quote: false

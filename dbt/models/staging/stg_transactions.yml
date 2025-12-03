@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: "Staged transactions with normalized types and derived fields"
+    tags: ['staging']
+
+    columns:
+      - name: transaction_time
+        description: "Timestamp of the transaction"
+        tests:
+          - not_null
+
+      - name: transaction_date
+        description: "Date part of transaction_time"
+        tests:
+          - not_null
+
+      - name: transaction_hour
+        description: "Hour of day derived from transaction_time (0–23)"
+        tests:
+          - not_null
+
+      - name: day_of_week
+        description: "Day of week derived from transaction_time (1=Monday, 7=Sunday)"
+        tests:
+          - not_null
+
+      - name: amount
+        description: "Transaction amount as Float64"
+        tests:
+          - not_null
+
+      - name: amount_bucket
+        description: "Amount bucket computed via amount_bucket macro (small/medium/large)"
+        tests:
+          - accepted_values:
+              values: ['small', 'medium', 'large']
+
+      - name: us_state
+        description: "US state of the transaction"
+        tests:
+          - not_null
+
+      - name: target
+        description: "Fraud label (1=fraud, 0=legit)"
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+      - name: merch
+        description: "Merchant identifier"
+
+      - name: cat_id
+        description: "Transaction category identifier"
+
+      - name: gender
+        description: "Customer gender from source data"
+
+      - name: one_city
+        description: "Customer city"
+
+      - name: population_city
+        description: "Population of the customer's city"
+
+      - name: merchant_lat
+        description: "Merchant latitude"
+
+      - name: merchant_lon
+        description: "Merchant longitude"

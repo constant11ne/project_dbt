@@ -1,0 +1,16 @@
+
+    
+    
+    truncate table `transactions_db`.`states`;
+    -- dbt seed --
+    
+  
+  
+
+  
+
+  
+
+
+;
+  

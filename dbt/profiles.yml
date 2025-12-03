@@ -1,0 +1,13 @@
+fraud_clickhouse:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      host: localhost
+      port: 9000
+      schema: transactions_db
+      user: fraud
+      password: "fraud"
+      secure: False
+      verify: False
+      threads: 4

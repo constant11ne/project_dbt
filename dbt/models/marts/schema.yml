@@ -1,0 +1,204 @@
+version: 2
+
+models:
+  - name: mart_daily_state_metrics
+    description: "Daily metrics by state: volume and structure of transactions"
+    columns:
+      - name: transaction_date
+        description: "Calendar date of the transaction"
+        tests:
+          - not_null
+
+      - name: us_state
+        description: "US state of the transaction"
+        tests:
+          - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions for the date and state"
+        tests:
+          - not_null
+
+      - name: total_amount
+        description: "Total amount of all transactions for the date and state"
+
+      - name: avg_amount
+        description: "Average transaction amount for the date and state"
+
+      - name: p95_amount
+        description: "95th percentile of transaction amount for the date and state"
+
+      - name: large_transactions
+        description: "Number of 'large' transactions (amount_bucket = 'large')"
+
+      - name: large_share
+        description: "Share of 'large' transactions among all transactions (0–1)"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - transaction_date
+            - us_state
+
+  - name: mart_fraud_by_category
+    description: "Fraud statistics by transaction category"
+    columns:
+      - name: cat_id
+        description: "Transaction category identifier"
+        tests:
+          - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions in the category"
+
+      - name: fraud_transactions
+        description: "Number of fraudulent transactions in the category"
+
+      - name: total_amount
+        description: "Total amount of all transactions in the category"
+
+      - name: fraud_amount
+        description: "Total amount of fraudulent transactions in the category"
+
+      - name: fraud_rate
+        description: "Share of fraudulent transactions in the category, percent (0–100)"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - cat_id
+      - assert_fraud_rate_bounds
+
+  - name: mart_fraud_by_state
+    description: "Fraud statistics by state"
+    columns:
+      - name: us_state
+        description: "US state"
+        tests:
+          - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions in the state"
+
+      - name: fraud_transactions
+        description: "Number of fraudulent transactions in the state"
+
+      - name: total_amount
+        description: "Total amount of all transactions in the state"
+
+      - name: fraud_amount
+        description: "Total amount of fraudulent transactions in the state"
+
+      - name: fraud_rate
+        description: "Fraud share in the state, percent (0–100)"
+
+      - name: unique_customers
+        description: "Number of unique customers in the state (by name_1/name_2)"
+
+      - name: unique_merchants
+        description: "Number of unique merchants in the state"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - us_state
+
+  - name: mart_customer_risk_profile
+    description: "Risk profiling of customers based on fraud history and spending"
+    columns:
+      - name: customer_id
+        description: "Customer identifier built as name_1-name_2"
+        tests:
+          - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions for the customer"
+
+      - name: fraud_transactions
+        description: "Number of fraudulent transactions for the customer"
+
+      - name: total_amount
+        description: "Total amount spent by the customer"
+
+      - name: avg_amount
+        description: "Average transaction amount for the customer"
+
+      - name: fraud_rate
+        description: "Fraud share for the customer, percent (0–100)"
+
+      - name: risk_level
+        description: "Risk segment for the customer (HIGH/MEDIUM/LOW)"
+        tests:
+          - accepted_values:
+              values: ['HIGH', 'MEDIUM', 'LOW']
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_id
+
+  - name: mart_hourly_fraud_pattern
+    description: "Fraud patterns by day of week and hour"
+    columns:
+      - name: day_of_week
+        description: "Day of week (1=Monday, 7=Sunday)"
+        tests:
+          - not_null
+
+      - name: transaction_hour
+        description: "Hour of day (0–23)"
+        tests:
+          - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions in the bucket"
+
+      - name: total_amount
+        description: "Total amount of transactions in the bucket"
+
+      - name: fraud_transactions
+        description: "Number of fraudulent transactions in the bucket"
+
+      - name: fraud_rate
+        description: "Fraud share in the bucket, percent (0–100)"
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - day_of_week
+            - transaction_hour
+
+  - name: mart_merchant_analytics
+    description: "Analytics by merchant: volume, fraud and suspicious flag"
+    columns:
+      - name: merch
+        description: "Merchant identifier"
+        tests:
+          - not_null
+
+      - name: total_transactions
+        description: "Total number of transactions for the merchant"
+
+      - name: total_amount
+        description: "Total amount of transactions for the merchant"
+
+      - name: fraud_transactions
+        description: "Number of fraudulent transactions for the merchant"
+
+      - name: fraud_rate
+        description: "Fraud share for the merchant, percent (0–100)"
+
+      - name: p95_amount
+        description: "95th percentile of transaction amount for the merchant"
+
+      - name: suspicious_flag
+        description: "Heuristic suspiciousness flag (1 = suspicious merchant)"
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - merch

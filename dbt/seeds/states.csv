@@ -1,0 +1,14 @@
+us_state,region,is_high_risk_region
+AK,West,0
+AL,South,0
+AR,South,0
+AZ,West,0
+CA,West,1
+CO,West,0
+CT,Northeast,0
+DE,Northeast,1
+FL,South,1
+GA,South,1
+IA,Midwest,0
+NY,Northeast,0
+TX,South,1

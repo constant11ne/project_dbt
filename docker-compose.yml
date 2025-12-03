@@ -1,0 +1,62 @@
+version: '3.8'
+
+# This compose file describes a minimal environment for the Seminar 7 task.
+# It spins up Kafka (with a single broker and Zookeeper), a ClickHouse server
+# and a producer service that reads ``train.csv`` and publishes transactions
+# into Kafka.  Adjust ports and volumes if needed.
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.4
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.4
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      CLICKHOUSE_DB: transactions_db
+      CLICKHOUSE_USER: fraud
+      CLICKHOUSE_PASSWORD: fraud
+    volumes:
+      - ./clickhouse/create_tables.sql:/docker-entrypoint-initdb.d/create_tables.sql:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+
+  producer:
+    image: python:3.10-slim
+    depends_on:
+      - kafka
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    working_dir: /app
+    # Install dependencies and run the producer script.  The "-u" flag
+    # forces unbuffered output so progress appears in logs.
+    command: ["bash", "-c", "pip install --no-cache-dir -r requirements.txt && python -u producer/kafka_producer.py"]
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_TOPIC=fraud_transactions
+      - DATA_PATH=data/train.csv
